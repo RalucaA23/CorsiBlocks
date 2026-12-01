@@ -71,24 +71,46 @@
       ui.done.addEventListener("click", (e) => this._onDone(e));
     }
 
-    // Blocks are placed in percent of the board, so the layout scales to any screen
-    // while keeping the board's proportions (CSS sizes the board from --board-ratio).
     _draw() {
       const { board } = this.ui;
-      const { width: W, height: H, blockSize: S } = this.cfg.board;
       board.innerHTML = "";
-      board.style.setProperty("--board-ratio", String(W / H));
-      return this.cfg.blocks.map(([x, y], i) => {
+      const blocks = this.cfg.blocks.map((_, i) => {
         const el = document.createElement("div");
         el.className = "block";
         el.dataset.nr = String(i + 1);
-        el.style.left = (x / W) * 100 + "%";
-        el.style.top = (y / H) * 100 + "%";
-        el.style.width = (S / W) * 100 + "%";
-        el.style.height = (S / H) * 100 + "%";
         board.appendChild(el);
         return el;
       });
+      this.blocks = blocks;
+      this._layout();
+      window.addEventListener("resize", () => this._layout());
+      return blocks;
+    }
+
+    // Blocks are placed in percent of the board, so the layout scales to any screen while keeping
+    // the board's proportions (CSS sizes the board from --board-ratio). On a portrait screen the
+    // board (wider than tall) is rotated 90° clockwise, so the blocks come out bigger; a rotation
+    // keeps every distance between blocks, and block numbers and sequences don't change.
+    _layout() {
+      const { width: W, height: H, blockSize: S } = this.cfg.board;
+      const rotated = this.cfg.rotateOnPortrait !== false && window.innerHeight > window.innerWidth;
+      const bw = rotated ? H : W;
+      const bh = rotated ? W : H;
+      this.rotated = rotated;
+      this.ui.board.style.setProperty("--board-ratio", String(bw / bh));
+      this.cfg.blocks.forEach(([x, y], i) => {
+        const [px, py] = rotated ? [H - S - y, x] : [x, y]; // top-left corner after rotation
+        const el = this.blocks[i];
+        el.style.left = (px / bw) * 100 + "%";
+        el.style.top = (py / bh) * 100 + "%";
+        el.style.width = (S / bw) * 100 + "%";
+        el.style.height = (S / bh) * 100 + "%";
+      });
+    }
+
+    // Size of a block on screen (CSS px) and whether the board is rotated: recorded with the data.
+    layoutInfo() {
+      return { block_px: Math.round(this.blocks[0].getBoundingClientRect().width), board_rotated: this.rotated ? 1 : 0 };
     }
 
     setStatus(text, cls) {
@@ -127,17 +149,17 @@
     // Runs one trial and returns its record (without the identifying fields).
     async runTrial(sequence, backward) {
       const exitsAtStart = pageExits;
-      this.ui.done.hidden = true;
+      this.ui.done.disabled = true;
       const deviation = await this._present(sequence);
 
       const resp = await new Promise((resolve) => {
         const t0 = performance.now();
         this._listening = { t0, n: sequence.length, response: [], times: [], types: [], resolve, done: false, finished: false };
         this.setStatus(RESPONSE_CUE, "now");
-        this.ui.done.hidden = false;
+        this.ui.done.disabled = false;
       });
 
-      this.ui.done.hidden = true;
+      this.ui.done.disabled = true;
       this.setStatus("");
       const correct = isCorrect(sequence, resp.response, backward);
       const interTap = resp.times.slice(1).map((t, i) => Math.round(t - resp.times[i]));

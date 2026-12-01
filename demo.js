@@ -38,15 +38,17 @@
     return blocks.slice(0, length);
   }
 
+  // The board and the "Gata" button are hidden (but keep their place, so nothing shifts) until it ends.
   async function countdown() {
-    $("board").style.visibility = "hidden";
+    const hide = [$("board"), $("b-done")];
+    hide.forEach((el) => { el.style.visibility = "hidden"; });
     $("countdown").hidden = false;
     for (let n = cfg.countdownFrom; n >= 1; n--) {
       $("countdown-num").textContent = String(n);
       await wait(cfg.countdownStepMs);
     }
     $("countdown").hidden = true;
-    $("board").style.visibility = "";
+    hide.forEach((el) => { el.style.visibility = ""; });
   }
 
   async function run() {
@@ -74,7 +76,7 @@
     }
     $("phase-label").textContent = "";
     const sc = E.score(results);
-    // Build the payload while the board is still visible (board_px is measured from it).
+    // Build the payload while the board is still visible (block_px is measured from it).
     payload = buildPayload(id, startDate, startT, exitsAtStart, sc);
     showResults(sc);
     sendNow();
@@ -116,7 +118,7 @@
     "first_tap_rt_ms", "total_rt_ms", "inter_tap_ms"];
 
   function buildPayload(id, startDate, startT, exitsAtStart, sc) {
-    const board = $("board").getBoundingClientRect();
+    const layout = task.layoutInfo();
     const session = {
       id: id,
       start_time: startDate.toISOString(),
@@ -124,7 +126,8 @@
       run_no: runNo,
       pointer_primary: matchMedia("(pointer: coarse)").matches ? "coarse" : (matchMedia("(pointer: fine)").matches ? "fine" : "none"),
       input_type: E.majority(trials.map((t) => t.input_type).filter(Boolean)),
-      board_px: Math.round(board.width),
+      block_px: layout.block_px,
+      board_rotated: layout.board_rotated,
       span: sc.span,
       total_correct: sc.total_correct,
       mean_first_tap_rt_ms: meanFirstTap() === null ? "" : meanFirstTap(),

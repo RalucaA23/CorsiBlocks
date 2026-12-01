@@ -133,16 +133,17 @@
   }
 
   // "Pregătește-te 3 2 1" with the board hidden; the blocks appear when it ends.
+  // The board and the "Gata" button are hidden (but keep their place, so nothing shifts) until it ends.
   async function countdown() {
-    const board = $("board");
-    board.style.visibility = "hidden";
+    const hide = [$("board"), $("b-done")];
+    hide.forEach((el) => { el.style.visibility = "hidden"; });
     $("countdown").hidden = false;
     for (let n = cfg.countdownFrom; n >= 1; n--) {
       $("countdown-num").textContent = String(n);
       await wait(cfg.countdownStepMs);
     }
     $("countdown").hidden = true;
-    board.style.visibility = "";
+    hide.forEach((el) => { el.style.visibility = ""; });
   }
 
   async function practice(sequences) {
@@ -180,12 +181,12 @@
 
   // One row of the "participants" tab. Left out as derivable or unused (data minimisation):
   // end_time (start + duration), total_score (total_correct × span), n_trials (fixed by the span),
-  // no_games, screen/window size and pixel ratio (board_px holds what matters), user agent, "completed".
+  // no_games, screen/window size and pixel ratio (block_px holds what matters), user agent, "completed".
   function participantRecord() {
     const sc = E.score(S.results);
     const forward = S.trials.filter((t) => t.phase === "forward");
     const correctRts = forward.filter((t) => t.correct === 1 && t.first_tap_rt_ms !== "").map((t) => t.first_tap_rt_ms);
-    const board = $("board").getBoundingClientRect();
+    const layout = task.layoutInfo();
     return Object.assign(
       {
         id: S.id,
@@ -198,7 +199,8 @@
         pointer_primary: matchMedia("(pointer: coarse)").matches ? "coarse" : (matchMedia("(pointer: fine)").matches ? "fine" : "none"),
         // Measured from the participant's own taps in the test.
         input_type: E.majority(forward.map((t) => t.input_type).filter(Boolean)),
-        board_px: Math.round(board.width),
+        block_px: layout.block_px,           // side of a block on screen (CSS px)
+        board_rotated: layout.board_rotated, // 1 = board rotated 90° (portrait screen)
         practice_repeated: S.practiceRepeated,
         span_forward: sc.span,
         total_correct: sc.total_correct,
@@ -297,7 +299,7 @@
   const startAt = new URLSearchParams(location.search).get("start");
   if (S.testMode && (startAt === "practice" || startAt === "test")) {
     S.answers = { age: "", gender: "", gaming_hours_week: "" };
-    GAME_TYPES.forEach((g) => { S.answers[g] = ""; });
+    GAME_TYPES.filter((g) => g !== "no_games").forEach((g) => { S.answers[g] = ""; });
     S.answers.device_reported = "";
     show(startAt === "practice" ? "screen-instructions" : "screen-after-practice");
   }

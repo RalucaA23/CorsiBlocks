@@ -18,7 +18,7 @@
 }
 
 * { box-sizing: border-box; }
-[hidden]:not(.done) { display: none !important; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
@@ -88,14 +88,19 @@ body.test .task { top: 28px; } /* leave the test banner visible */
   border: clamp(3px, 0.8vmin, 6px) solid var(--block-line); background: transparent;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
+/* Invisible tap margin: a tap slightly outside the outline still counts. 6 px stays clear of the
+   closest neighbours (the smallest gap between two blocks is ~15 px on a phone). */
+.block::before { content: ""; position: absolute; inset: -9px; }
 .block.lit { background: var(--lit); }
 /* Tap feedback: a brief white check mark inside the outline, clearly different from the yellow fill
    of the stimulus. It disappears after tapFlashMs, so no trace of the response stays on the board. */
 .block.tapped {
   background: center / 72% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.done { max-width: 320px; margin: 0; background: var(--done); }
-.done[hidden] { display: block; visibility: hidden; }
+/* "Gata" stays on screen all the time (no sudden appearance to catch the eye); while it can't be
+   used (countdown, presentation, between trials) it is muted, so it doesn't compete with the blocks. */
+.done { width: min(200px, 60vw); margin: 0; background: var(--done); transition: background-color .15s, color .15s; }
+.done:disabled { opacity: 1; background: #24272d; color: #5d636e; cursor: default; }
 
 /* "Pregătește-te 3 2 1" countdown, shown over the (hidden) board */
 .countdown {
