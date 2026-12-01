@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Studiu: memorie vizuo-spațială</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="test-banner" hidden>MOD TEST: datele sunt marcate ca test</div>
+
+<!-- 1. Consent -->
+<section id="screen-consent" class="screen">
+  <h1>Studiu despre memoria vizuo-spațială</h1>
+  <p id="repeat-notice" class="notice" hidden>Se pare că testul a fost deja completat pe acest dispozitiv. Dacă l-ai făcut deja, te rugăm să nu-l repeți. Dacă ești altă persoană, poți continua.</p>
+  <p>Te invităm să participi la un studiu realizat în cadrul cursului de Psihologie Experimentală. Studiul investighează memoria vizuo-spațială de scurtă durată și obiceiurile legate de jocurile video.</p>
+  <h2>Ce presupune</h2>
+  <ul>
+    <li>câteva întrebări scurte despre tine și despre jocurile video;</li>
+    <li>un joc de memorie: reții ordinea în care se aprind niște pătrate și o reproduci;</li>
+    <li>durata totală: aproximativ <strong>5–7 minute</strong>.</li>
+  </ul>
+  <h2>Datele tale</h2>
+  <ul>
+    <li>Participarea este <strong>voluntară</strong>. Te poți retrage oricând, închizând pagina: datele se trimit doar la final.</li>
+    <li>Studiul este <strong>anonim</strong>: nu ți se cere numele sau e-mailul. Se salvează un cod generat aleatoriu, răspunsurile tale, rezultatele la joc și câteva informații tehnice despre dispozitiv (tipul, dimensiunea ecranului).</li>
+    <li>Datele sunt folosite doar pentru această lucrare și sunt raportate doar la nivel de grup.</li>
+  </ul>
+  <label class="check"><input type="checkbox" id="c-adult"> Am cel puțin 18 ani.</label>
+  <label class="check"><input type="checkbox" id="c-consent"> Am citit informațiile de mai sus și sunt de acord să particip.</label>
+  <p class="error" id="e-consent"></p>
+  <button class="btn" id="b-agree">Sunt de acord</button>
+</section>
+
+<!-- 2. Questionnaire -->
+<section id="screen-questionnaire" class="screen" hidden>
+  <h1>Câteva întrebări</h1>
+  <form id="questionnaire" novalidate>
+    <div class="question">
+      <label for="q-age">Ce vârstă ai?</label>
+      <input type="number" id="q-age" inputmode="numeric" min="18" max="99" step="1">
+    </div>
+
+    <fieldset class="question">
+      <legend>Genul</legend>
+      <label><input type="radio" name="gender" value="female"> feminin</label>
+      <label><input type="radio" name="gender" value="male"> masculin</label>
+      <label><input type="radio" name="gender" value="other"> altul</label>
+      <label><input type="radio" name="gender" value="undisclosed"> prefer să nu spun</label>
+    </fieldset>
+
+    <div class="question">
+      <label for="q-hours">În medie, câte ore pe săptămână joci jocuri video (pe orice dispozitiv)?</label>
+      <input type="text" id="q-hours" inputmode="decimal" autocomplete="off" placeholder="ex. 0, 3, 10">
+      <small>Dacă nu joci deloc, scrie 0.</small>
+    </div>
+
+    <fieldset class="question" id="q-games">
+      <legend>Ce tipuri de jocuri joci? (poți alege mai multe)</legend>
+      <label><input type="checkbox" value="game_action"> acțiune / shooter</label>
+      <label><input type="checkbox" value="game_strategy"> strategie</label>
+      <label><input type="checkbox" value="game_moba"> MOBA</label>
+      <label><input type="checkbox" value="game_rpg"> RPG</label>
+      <label><input type="checkbox" value="game_sports_racing"> sport / curse</label>
+      <label><input type="checkbox" value="game_puzzle_casual"> puzzle / casual</label>
+      <label><input type="checkbox" value="game_other"> altele</label>
+      <label><input type="checkbox" value="no_games" id="q-no-games"> nu joc</label>
+    </fieldset>
+
+    <fieldset class="question">
+      <legend>Pe ce dispozitiv faci acum testul?</legend>
+      <label><input type="radio" name="device" value="phone_tablet"> telefon sau tabletă</label>
+      <label><input type="radio" name="device" value="pc"> laptop sau calculator</label>
+    </fieldset>
+
+    <p class="error" id="e-questionnaire"></p>
+    <button class="btn" type="submit">Continuă</button>
+  </form>
+</section>
+
+<!-- 3. Instructions -->
+<section id="screen-instructions" class="screen" hidden>
+  <h1>Jocul de memorie</h1>
+  <p>Pe un ecran negru vei vedea <strong>9 pătrate cu contur galben</strong>. Câteva dintre ele se vor <strong>umple cu galben</strong>, unul după altul.</p>
+  <p>Când apare mesajul <strong>„Reprodu secvența!”</strong>, atinge (sau dă clic pe) pătratele <strong>în aceeași ordine</strong> în care s-au aprins.</p>
+  <p>Secvențele devin tot mai lungi. Nu există limită de timp pentru răspuns. Dacă nu-ți mai amintești restul secvenței, apasă <strong>„Gata”</strong>.</p>
+  <ul>
+    <li>Fă testul într-un loc liniștit, fără întreruperi.</li>
+    <li>Nu nota secvențele și nu le arăta cu degetul în timp ce se aprind.</li>
+    <li>Pe telefon, ține telefonul vertical.</li>
+  </ul>
+  <p>Începem cu <strong>2 secvențe de exersare</strong>, care nu se punctează.</p>
+  <button class="btn" id="b-practice">Începe exersarea</button>
+</section>
+
+<!-- 4. Task (practice + test) -->
+<section id="screen-task" class="screen task" hidden>
+  <div class="phase-label" id="phase-label"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="board" id="board"></div>
+  <button class="btn done" id="b-done" hidden>Gata</button>
+  <div class="countdown" id="countdown" hidden>
+    <div class="countdown-title">Pregătește-te</div>
+    <div class="countdown-num" id="countdown-num"></div>
+  </div>
+</section>
+
+<!-- 4b. After practice -->
+<section id="screen-after-practice" class="screen" hidden>
+  <h1>Exersarea s-a încheiat</h1>
+  <p>Urmează testul propriu-zis. Secvențele vor deveni tot mai lungi; nu vei mai vedea dacă ai răspuns corect.</p>
+  <p>Testul se încheie singur când secvențele devin prea lungi.</p>
+  <button class="btn" id="b-start-test">Începe testul</button>
+  <button class="btn secondary" id="b-repeat-practice">Mai exersez o dată</button>
+</section>
+
+<!-- 5. End -->
+<section id="screen-end" class="screen" hidden>
+  <h1>Mulțumim!</h1>
+  <p>Ai reprodus corect secvențe de până la <strong id="end-span"></strong> pătrate. Majoritatea adulților obțin între 5 și 7.</p>
+  <p id="end-status">Se trimit datele…</p>
+  <div id="end-error" hidden>
+    <button class="btn" id="b-retry">Încearcă din nou</button>
+    <button class="btn secondary" id="b-download">Descarcă datele</button>
+    <p><small>Dacă trimiterea nu reușește, descarcă fișierul și trimite-l persoanei de la care ai primit linkul.</small></p>
+  </div>
+  <p><small>Codul tău de participant: <strong id="end-id"></strong>. Dacă vrei ca datele tale să fie șterse, trimite acest cod persoanei de la care ai primit linkul.</small></p>
+</section>
+
+<div id="rotate"><p>Rotește telefonul în poziție verticală.</p></div>
+
+<script src="config.js"></script>
+<script src="corsi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

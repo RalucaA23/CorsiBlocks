@@ -1,0 +1,130 @@
+:root {
+  --bg: #f6f7f9;
+  --text: #1c1f24;
+  --muted: #5b6270;
+  --accent: #2f5bd3;
+  --error: #b3261e;
+  /* Task screen (always dark, eCorsi style: yellow square outlines on black) */
+  --task-bg: #000;
+  --task-text: #f2f2f2;
+  --task-muted: #8a8f99;
+  --block-line: #ffd400;
+  --lit: #ffd400;
+  --cue: #6fb3ff;       /* "Reprodu secvența!" response cue: blue, as eCorsi's blue light */
+  --done: #1f9d55;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121417; --text: #e7e9ec; --muted: #9aa1ad; --accent: #7f9cff; --error: #ff8a80; }
+}
+
+* { box-sizing: border-box; }
+[hidden]:not(.done) { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+.screen { max-width: 640px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 16px; }
+h2 { font-size: 1.1rem; margin: 20px 0 6px; }
+ul { padding-left: 1.2em; }
+li { margin: 4px 0; }
+
+.btn {
+  display: block; width: 100%; min-height: 52px; margin: 20px 0 0;
+  border: 0; border-radius: 10px; background: var(--accent); color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn.secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); margin-top: 12px; }
+.btn:disabled { opacity: .5; }
+
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; }
+input[type=checkbox], input[type=radio] { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+
+.question { border: 0; padding: 0; margin: 0 0 22px; }
+.question legend, .question > label { font-weight: 600; display: block; margin-bottom: 8px; padding: 0; }
+fieldset.question label { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+input[type=number], input[type=text] {
+  width: 100%; max-width: 220px; min-height: 48px; padding: 8px 12px;
+  font: inherit; color: inherit; background: transparent;
+  border: 1.5px solid var(--muted); border-radius: 8px;
+}
+small { color: var(--muted); display: block; margin-top: 4px; }
+.error { color: var(--error); font-weight: 600; min-height: 1.5em; margin: 8px 0 0; }
+.notice { background: #fff4ce; color: #4d3b00; padding: 10px 14px; border-radius: 8px; }
+
+#test-banner { background: #b3261e; color: #fff; text-align: center; font-size: .85rem; line-height: 20px; padding: 4px; }
+/* Task: black full screen */
+.task {
+  position: fixed; inset: 0; z-index: 5; max-width: none; margin: 0; padding: 10px;
+  background: var(--task-bg); color: var(--task-text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+body.test .task { top: 28px; } /* leave the test banner visible */
+.phase-label { color: var(--task-muted); font-size: .9rem; min-height: 1.4em; }
+.status { font-size: 1.5rem; font-weight: 700; min-height: 1.6em; text-align: center; }
+.status.now { color: var(--cue); }
+.status.correct { color: #4cd97b; }
+.status.wrong { color: #ff7a7a; }
+
+/* Board keeps the classic proportions (width / height = --board-ratio, set by corsi.js):
+   as wide as the screen allows, but short enough to leave room for the cue and the button. */
+.board {
+  --board-ratio: 1.244;
+  position: relative; flex: none;
+  width: min(96vw, calc((100vh - 160px) * var(--board-ratio)), 900px);
+  width: min(96vw, calc((100dvh - 160px) * var(--board-ratio)), 900px);
+  aspect-ratio: var(--board-ratio);
+  touch-action: none;
+}
+/* Blocks: yellow square outlines that fill solid yellow when lit (eCorsi). */
+.block {
+  position: absolute; border-radius: 4px;
+  border: clamp(3px, 0.8vmin, 6px) solid var(--block-line); background: transparent;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.block.lit { background: var(--lit); }
+/* Tap feedback: a brief white check mark inside the outline, clearly different from the yellow fill
+   of the stimulus. It disappears after tapFlashMs, so no trace of the response stays on the board. */
+.block.tapped {
+  background: center / 72% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.done { max-width: 320px; margin: 0; background: var(--done); }
+.done[hidden] { display: block; visibility: hidden; }
+
+/* "Pregătește-te 3 2 1" countdown, shown over the (hidden) board */
+.countdown {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; pointer-events: none;
+}
+.countdown-title { font-size: 1.4rem; color: var(--task-text); }
+.countdown-num { font-size: 4rem; font-weight: 700; line-height: 1; color: var(--task-text); }
+
+/* Demo results */
+.results { max-width: 900px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 16px; }
+.stat { border: 1.5px solid var(--muted); border-radius: 10px; padding: 10px 12px; }
+.stat-value { font-size: 1.5rem; font-weight: 700; }
+.stat-label { color: var(--muted); font-size: .85rem; }
+.table-wrap { overflow-x: auto; }
+.results table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.results th, .results td { padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); text-align: right; white-space: nowrap; }
+.results th { color: var(--muted); font-weight: 600; }
+.results td:nth-child(3), .results td:nth-child(4), .results th:nth-child(3), .results th:nth-child(4) { text-align: left; }
+.results tr.ok td:nth-child(5) { color: #1e8e3e; }
+.results tr.bad td:nth-child(5) { color: var(--error); }
+
+/* Phone held in landscape */
+#rotate {
+  display: none; position: fixed; inset: 0; z-index: 10;
+  background: var(--bg); align-items: center; justify-content: center;
+  text-align: center; font-size: 1.3rem; font-weight: 600; padding: 24px;
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #rotate { display: flex; }
+}

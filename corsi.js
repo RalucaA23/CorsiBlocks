@@ -1,0 +1,210 @@
+// Corsi task: pure functions (checking, test rule, scoring) + the presentation/response engine.
+(function () {
+  "use strict";
+
+  // Participant-facing cue shown when the response phase starts (RTs are measured from this moment).
+  const RESPONSE_CUE = "Reprodu secvența!";
+
+  // ---------- Pure functions ----------
+
+  // backward = true for backward Corsi (the response must be the sequence in reverse order).
+  function isCorrect(presented, response, backward) {
+    const target = backward ? presented.slice().reverse() : presented;
+    return response.length === target.length && target.every((b, i) => response[i] === b);
+  }
+
+  // results: [{length, correct}] from the main test, in the order given.
+  // Returns {length, attempt} for the next trial, or null when the test stops.
+  // Rule: every trial at a length is given; continue if at least one of them is correct.
+  function nextStep(results, cfg) {
+    if (!results.length) return { length: cfg.startLength, attempt: 1 };
+    const last = results[results.length - 1];
+    const atLength = results.filter((r) => r.length === last.length);
+    if (atLength.length < cfg.trialsPerLength) {
+      return { length: last.length, attempt: atLength.length + 1 };
+    }
+    if (!atLength.some((r) => r.correct)) return null;
+    if (last.length >= cfg.maxLength) return null;
+    return { length: last.length + 1, attempt: 1 };
+  }
+
+  // Span = longest sequence reproduced correctly at least once (0 if none).
+  // Total Score (Kessels et al., 2000) = total correct sequences × span.
+  function score(results) {
+    const correct = results.filter((r) => r.correct);
+    const span = correct.length ? Math.max(...correct.map((r) => r.length)) : 0;
+    return {
+      span: span,
+      total_correct: correct.length,
+      total_score: span * correct.length,
+      n_trials: results.length
+    };
+  }
+
+  // ---------- Time and frames ----------
+
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  // Wait until the frame at which (almost) ms have passed since t0 (tolerance: half a frame).
+  async function until(t0, ms) {
+    let t;
+    do { t = await frame(); } while (t - t0 < ms - 8);
+    return t;
+  }
+
+  // Times the participant left the page (tab hidden, app minimised).
+  let pageExits = 0;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pageExits++; });
+
+  // Log of the real presentation durations (for checking; not sent).
+  const timingLog = [];
+
+  // ---------- Engine ----------
+
+  class CorsiTask {
+    constructor(ui, cfg) {
+      this.ui = ui; // {board, status, done}
+      this.cfg = cfg;
+      this.blocks = this._draw();
+      this._listening = null;
+      ui.board.addEventListener("pointerdown", (e) => this._onPointerDown(e));
+      ui.board.addEventListener("contextmenu", (e) => e.preventDefault());
+      ui.done.addEventListener("click", (e) => this._onDone(e));
+    }
+
+    // Blocks are placed in percent of the board, so the layout scales to any screen
+    // while keeping the board's proportions (CSS sizes the board from --board-ratio).
+    _draw() {
+      const { board } = this.ui;
+      const { width: W, height: H, blockSize: S } = this.cfg.board;
+      board.innerHTML = "";
+      board.style.setProperty("--board-ratio", String(W / H));
+      return this.cfg.blocks.map(([x, y], i) => {
+        const el = document.createElement("div");
+        el.className = "block";
+        el.dataset.nr = String(i + 1);
+        el.style.left = (x / W) * 100 + "%";
+        el.style.top = (y / H) * 100 + "%";
+        el.style.width = (S / W) * 100 + "%";
+        el.style.height = (S / H) * 100 + "%";
+        board.appendChild(el);
+        return el;
+      });
+    }
+
+    setStatus(text, cls) {
+      this.ui.status.textContent = text;
+      this.ui.status.className = "status" + (cls ? " " + cls : "");
+    }
+
+    // Returns the largest deviation (ms) of the real lit/gap durations from the configured ones.
+    async _present(sequence) {
+      const c = this.cfg;
+      let deviation = 0;
+      this.setStatus("Urmărește…");
+      const start = await frame();
+      await until(start, c.preDelayMs);
+      let prevOff = null;
+      for (let i = 0; i < sequence.length; i++) {
+        const el = this.blocks[sequence[i] - 1];
+        el.classList.add("lit");
+        const on = await frame();
+        if (prevOff !== null) {
+          const gap = on - prevOff;
+          deviation = Math.max(deviation, Math.abs(gap - c.gapMs));
+          timingLog.push({ gap_ms: Math.round(gap) });
+        }
+        await until(on, c.litMs);
+        el.classList.remove("lit");
+        const off = await frame();
+        deviation = Math.max(deviation, Math.abs(off - on - c.litMs));
+        timingLog.push({ block: sequence[i], lit_ms: Math.round(off - on) });
+        prevOff = off;
+        if (i < sequence.length - 1) await until(off, c.gapMs);
+      }
+      return Math.round(deviation);
+    }
+
+    // Runs one trial and returns its record (without the identifying fields).
+    async runTrial(sequence, backward) {
+      const exitsAtStart = pageExits;
+      this.ui.done.hidden = true;
+      const deviation = await this._present(sequence);
+
+      const resp = await new Promise((resolve) => {
+        const t0 = performance.now();
+        this._listening = { t0, n: sequence.length, response: [], times: [], types: [], resolve, done: false, finished: false };
+        this.setStatus(RESPONSE_CUE, "now");
+        this.ui.done.hidden = false;
+      });
+
+      this.ui.done.hidden = true;
+      this.setStatus("");
+      const correct = isCorrect(sequence, resp.response, backward);
+      const interTap = resp.times.slice(1).map((t, i) => Math.round(t - resp.times[i]));
+      return {
+        length: sequence.length,
+        sequence: sequence.join("-"),
+        response: resp.response.join("-"),
+        correct: correct ? 1 : 0,
+        first_tap_rt_ms: resp.times.length ? Math.round(resp.times[0]) : "",
+        inter_tap_ms: interTap.join(";"),
+        total_rt_ms: Math.round(resp.end),
+        ended_with_done: resp.done ? 1 : 0,
+        input_type: majority(resp.types),
+        page_exits_in_trial: pageExits - exitsAtStart,
+        presentation_deviation_ms: deviation
+      };
+    }
+
+    _onPointerDown(e) {
+      const l = this._listening;
+      const block = e.target.closest && e.target.closest(".block");
+      e.preventDefault();
+      if (!l || l.finished || !block) return;
+      const t = eventTime(e) - l.t0;
+      l.response.push(Number(block.dataset.nr));
+      l.times.push(t);
+      l.types.push(e.pointerType || "unknown");
+      block.classList.add("tapped");
+      setTimeout(() => block.classList.remove("tapped"), this.cfg.tapFlashMs);
+      if (l.response.length >= l.n) {
+        l.finished = true;
+        l.end = t;
+        setTimeout(() => this._finish(), this.cfg.postResponseMs);
+      }
+    }
+
+    _onDone(e) {
+      const l = this._listening;
+      if (!l || l.finished) return;
+      l.finished = true;
+      l.done = true;
+      l.end = eventTime(e) - l.t0;
+      this._finish();
+    }
+
+    _finish() {
+      const l = this._listening;
+      this._listening = null;
+      l.resolve(l);
+    }
+  }
+
+  // Event time, on the same clock as performance.now().
+  function eventTime(e) {
+    const now = performance.now();
+    const ts = e && e.timeStamp;
+    return ts && ts > 0 && ts <= now && now - ts < 1000 ? ts : now;
+  }
+
+  function majority(list) {
+    const n = {};
+    list.forEach((x) => { n[x] = (n[x] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+  }
+
+  window.CorsiEngine = {
+    CorsiTask, isCorrect, nextStep, score, majority, timingLog, RESPONSE_CUE,
+    get pageExits() { return pageExits; }
+  };
+})();

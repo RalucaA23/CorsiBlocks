@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Corsi: demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Intro -->
+<section id="screen-intro" class="screen">
+  <h1>Sarcina Corsi: demo</h1>
+  <p>Pe un ecran negru vei vedea <strong>9 pătrate cu contur galben</strong>. Câteva dintre ele se vor <strong>umple cu galben</strong>, unul după altul.</p>
+  <p>Când apare mesajul <strong>„Reprodu secvența!”</strong>, dă clic pe pătrate <strong>în aceeași ordine</strong>. Dacă nu-ți mai amintești restul secvenței, apasă <strong>„Gata”</strong>.</p>
+  <p><small>Aceasta este o versiune demonstrativă. Rezultatele (scorul, timpii de răspuns și tipul de dispozitiv) se salvează anonim, fără nume sau alte date personale. Secvențele sunt generate aleatoriu la fiecare rulare.</small></p>
+  <button class="btn" id="b-start">Începe</button>
+</section>
+
+<!-- Task -->
+<section id="screen-task" class="screen task" hidden>
+  <div class="phase-label" id="phase-label"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="board" id="board"></div>
+  <button class="btn done" id="b-done" hidden>Gata</button>
+  <div class="countdown" id="countdown" hidden>
+    <div class="countdown-title">Pregătește-te</div>
+    <div class="countdown-num" id="countdown-num"></div>
+  </div>
+</section>
+
+<!-- Results -->
+<section id="screen-results" class="screen results" hidden>
+  <h1>Rezultate</h1>
+  <div class="stats" id="stats"></div>
+  <p class="notice" id="timing-warning" hidden>Prezentarea a fost întârziată la unele încercări (pagina era în fundal sau dispozitivul a fost încărcat), deci aceste rezultate sunt mai puțin precise.</p>
+  <h2>Pe încercări</h2>
+  <div class="table-wrap">
+    <table id="trials-table">
+      <thead>
+        <tr>
+          <th>Nr.</th><th>Lungime</th><th>Secvența</th><th>Răspunsul</th><th>Corect</th>
+          <th>Prima atingere (ms)</th><th>Timp total (ms)</th><th>Între atingeri (ms)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p><small><strong>Span</strong> = cea mai lungă secvență reprodusă corect cel puțin o dată. <strong>Total Score</strong> = secvențe corecte × span (Kessels et al., 2000). <strong>Prima atingere</strong> = timpul de la „Reprodu secvența!” până la primul pătrat atins. Majoritatea adulților tineri au un span între 5 și 7.</small></p>
+  <p id="save-status" aria-live="polite"></p>
+  <button class="btn" id="b-again">Încă o dată</button>
+  <button class="btn secondary" id="b-csv">Descarcă rezultatele (CSV)</button>
+</section>
+
+<div id="rotate"><p>Rotește telefonul în poziție verticală.</p></div>
+
+<script src="config.js"></script>
+<script src="corsi.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
