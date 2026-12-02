@@ -66,6 +66,11 @@ small { color: var(--muted); display: block; margin-top: 4px; }
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 body.test .task { top: 28px; } /* leave the test banner visible */
+/* No double-tap zoom anywhere on the task screen: Safari on iPhone honours touch-action only on the
+   element touched (not inherited from body), so it is set on every element here. The board takes no
+   browser gestures at all. */
+.task, .task * { touch-action: manipulation; }
+.task .board, .task .board * { touch-action: none; }
 .phase-label { color: var(--task-muted); font-size: .9rem; min-height: 1.4em; }
 .status { font-size: 1.5rem; font-weight: 700; min-height: 1.6em; text-align: center; }
 .status.now { color: var(--cue); }
@@ -100,7 +105,9 @@ body.test .task { top: 28px; } /* leave the test banner visible */
 /* "Gata" stays on screen all the time (no sudden appearance to catch the eye); while it can't be
    used (countdown, presentation, between trials) it is muted, so it doesn't compete with the blocks. */
 .done { width: min(200px, 60vw); margin: 0; background: var(--done); transition: background-color .15s, color .15s; }
-.done:disabled { opacity: 1; background: #24272d; color: #5d636e; cursor: default; }
+/* While disabled, taps pass through to the task background, where the double-tap guard (corsi.js)
+   can cancel them; a disabled button itself doesn't pass touch events on. */
+.done:disabled { opacity: 1; background: #24272d; color: #5d636e; cursor: default; pointer-events: none; }
 
 /* "Pregătește-te 3 2 1" countdown, shown over the (hidden) board */
 .countdown {

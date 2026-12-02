@@ -55,6 +55,20 @@
   let pageExits = 0;
   document.addEventListener("visibilitychange", () => { if (document.hidden) pageExits++; });
 
+  // Safety net against Safari's double-tap zoom on the task screen (the CSS touch-action rule is the
+  // main fix). A second tap within 350 ms on text, background or a disabled button is cancelled.
+  // Taps on the board (responses use pointerdown) and on an enabled button (its click must fire)
+  // are never touched.
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const t = e.target;
+    if (!t.closest || !t.closest(".task") || t.closest(".board")) return;
+    const button = t.closest("button");
+    if (button && !button.disabled) return;
+    if (e.timeStamp - lastTouchEnd < 350) e.preventDefault();
+    lastTouchEnd = e.timeStamp;
+  }, { passive: false });
+
   // Log of the real presentation durations (for checking; not sent).
   const timingLog = [];
 
