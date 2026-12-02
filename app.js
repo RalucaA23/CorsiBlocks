@@ -36,6 +36,7 @@
 
   function show(id) {
     document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; });
+    E.lockZoom(id === "screen-task"); // no page zoom during the task only
     window.scrollTo(0, 0);
   }
 

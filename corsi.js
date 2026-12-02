@@ -55,19 +55,27 @@
   let pageExits = 0;
   document.addEventListener("visibilitychange", () => { if (document.hidden) pageExits++; });
 
-  // Safety net against Safari's double-tap zoom on the task screen (the CSS touch-action rule is the
-  // main fix). A second tap within 350 ms on text, background or a disabled button is cancelled.
-  // Taps on the board (responses use pointerdown) and on an enabled button (its click must fire)
-  // are never touched.
-  let lastTouchEnd = 0;
+  // Safety net against Safari's double-tap zoom on the task screen. Every tap on the task screen
+  // counts as a possible first tap; any second tap within 350 ms is cancelled, except on an enabled
+  // button (its click must fire). Cancelling is safe on the blocks: responses are recorded on
+  // pointerdown, which has already happened when the tap ends.
+  let lastTouchEnd = -1e9;
   document.addEventListener("touchend", (e) => {
     const t = e.target;
-    if (!t.closest || !t.closest(".task") || t.closest(".board")) return;
-    const button = t.closest("button");
-    if (button && !button.disabled) return;
-    if (e.timeStamp - lastTouchEnd < 350) e.preventDefault();
+    if (!t.closest || !t.closest(".task")) return;
+    const quick = e.timeStamp - lastTouchEnd < 350;
     lastTouchEnd = e.timeStamp;
+    const button = t.closest("button");
+    if (quick && !(button && !button.disabled)) e.preventDefault();
   }, { passive: false });
+
+  // Page zoom is switched off only while the task screen is shown (Safari also double-tap zooms
+  // when the page may scale); intro and results pages keep normal zoom for anyone who needs it.
+  const viewport = document.querySelector('meta[name="viewport"]');
+  const viewportDefault = viewport ? viewport.content : "";
+  function lockZoom(on) {
+    if (viewport) viewport.content = on ? viewportDefault + ", maximum-scale=1, user-scalable=no" : viewportDefault;
+  }
 
   // Log of the real presentation durations (for checking; not sent).
   const timingLog = [];
@@ -240,7 +248,7 @@
   }
 
   window.CorsiEngine = {
-    CorsiTask, isCorrect, nextStep, score, majority, timingLog, RESPONSE_CUE,
+    CorsiTask, isCorrect, nextStep, score, majority, timingLog, RESPONSE_CUE, lockZoom,
     get pageExits() { return pageExits; }
   };
 })();

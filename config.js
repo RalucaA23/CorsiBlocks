@@ -1,12 +1,13 @@
 // Study parameters: everything that can be tuned without touching the app logic.
 window.CORSI_CONFIG = {
-  version: "1.5.2", // 1.1.0: eCorsi timing (500/500 ms); 1.2.0: eCorsi look, full screen, countdown;
+  version: "1.5.3", // 1.1.0: eCorsi timing (500/500 ms); 1.2.0: eCorsi look, full screen, countdown;
                     // 1.2.1: device question merged (phone_tablet / pc);
                     // 1.3.0: classic Kessels board and standardized sequences;
                     // 1.4.0: trimmed data columns; demo results saved to demo tabs;
                     // 1.5.0: board rotated 90° on portrait screens, tap margin; block_px + board_rotated;
                     // 1.5.1: "Gata" always visible, muted while unusable;
-                    // 1.5.2: no double-tap zoom on the task screen (iPhone)
+                    // 1.5.2: no double-tap zoom on the task screen (iPhone);
+                    // 1.5.3: stronger double-tap guard, zoom locked during the task, versioned file links
 
   // Google Apps Script web app URL (Deploy → Web app). Empty = data is not sent;
   // the participant is only offered a file download.
