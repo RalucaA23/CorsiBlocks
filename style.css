@@ -54,6 +54,7 @@ input[type=number], input[type=text] {
   border: 1.5px solid var(--muted); border-radius: 8px;
 }
 small { color: var(--muted); display: block; margin-top: 4px; }
+a { color: var(--accent); }
 .error { color: var(--error); font-weight: 600; min-height: 1.5em; margin: 8px 0 0; }
 .notice { background: #fff4ce; color: #4d3b00; padding: 10px 14px; border-radius: 8px; }
 
@@ -116,6 +117,14 @@ body.test .task { top: 28px; } /* leave the test banner visible */
 }
 .countdown-title { font-size: 1.4rem; color: var(--task-text); }
 .countdown-num { font-size: 4rem; font-weight: 700; line-height: 1; color: var(--task-text); }
+
+/* Optional replays on the end screen */
+.replay { margin-top: 28px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); }
+.replay ul { padding-left: 1.2em; }
+
+/* Language choice (first screen of the main app) */
+.language { max-width: 360px; padding-top: 18vh; text-align: center; }
+.language .btn + .btn { margin-top: 12px; }
 
 /* Demo results */
 .results { max-width: 900px; }

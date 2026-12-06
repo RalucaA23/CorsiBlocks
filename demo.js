@@ -29,16 +29,6 @@
     return "D-" + Array.from(v, (x) => alphabet[x % alphabet.length]).join("");
   }
 
-  // A random sequence of distinct blocks (1–9).
-  function randomSequence(length) {
-    const blocks = cfg.blocks.map((_, i) => i + 1);
-    for (let i = blocks.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
-    }
-    return blocks.slice(0, length);
-  }
-
   // The board and the "Gata" button are hidden (but keep their place, so nothing shifts) until it ends.
   async function countdown() {
     const hide = [$("board"), $("b-done")];
@@ -52,7 +42,14 @@
     hide.forEach((el) => { el.style.visibility = ""; });
   }
 
+  // Apps Script needs a few extra seconds when it hasn't run for a while ("cold start"). A light
+  // request (no data) when the task starts wakes it up, so sending at the end is faster.
+  function warmUp() {
+    if (cfg.endpoint) fetch(cfg.endpoint, { method: "GET" }).catch(() => {});
+  }
+
   async function run() {
+    warmUp();
     show("screen-task");
     if (!task) task = new E.CorsiTask({ board: $("board"), status: $("status"), done: $("b-done") }, cfg);
     const id = makeId();
@@ -66,7 +63,7 @@
     let step = E.nextStep(results, cfg);
     while (step) {
       $("phase-label").textContent = "Lungime " + step.length + " · încercarea " + step.attempt;
-      const t = await task.runTrial(randomSequence(step.length), false);
+      const t = await task.runTrial(E.randomSequence(step.length, cfg.blocks.length), false);
       t.attempt = step.attempt;
       trials.push(t);
       results.push({ length: step.length, correct: t.correct === 1 });
@@ -159,7 +156,8 @@
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(sent),
-        signal: ctrl.signal
+        signal: ctrl.signal,
+        keepalive: true // finishes even if the page is closed meanwhile
       });
       clearTimeout(timer);
       const j = await r.json();

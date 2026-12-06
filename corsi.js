@@ -2,8 +2,10 @@
 (function () {
   "use strict";
 
-  // Participant-facing cue shown when the response phase starts (RTs are measured from this moment).
+  // Participant-facing cues (default Romanian; the main app passes its chosen language).
+  // RTs are measured from the moment the response cue appears.
   const RESPONSE_CUE = "Reprodu secvența!";
+  const WATCH_CUE = "Urmărește…";
 
   // ---------- Pure functions ----------
 
@@ -26,6 +28,17 @@
     if (!atLength.some((r) => r.correct)) return null;
     if (last.length >= cfg.maxLength) return null;
     return { length: last.length + 1, attempt: 1 };
+  }
+
+  // A random sequence of `length` distinct blocks out of 1..nBlocks (demo and replays; the main
+  // test uses the fixed standardized sequences).
+  function randomSequence(length, nBlocks) {
+    const blocks = Array.from({ length: nBlocks }, (_, i) => i + 1);
+    for (let i = blocks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+    }
+    return blocks.slice(0, length);
   }
 
   // Span = longest sequence reproduced correctly at least once (0 if none).
@@ -83,9 +96,10 @@
   // ---------- Engine ----------
 
   class CorsiTask {
-    constructor(ui, cfg) {
+    constructor(ui, cfg, labels) {
       this.ui = ui; // {board, status, done}
       this.cfg = cfg;
+      this.labels = Object.assign({ watch: WATCH_CUE, cue: RESPONSE_CUE }, labels || {});
       this.blocks = this._draw();
       this._listening = null;
       ui.board.addEventListener("pointerdown", (e) => this._onPointerDown(e));
@@ -144,7 +158,7 @@
     async _present(sequence) {
       const c = this.cfg;
       let deviation = 0;
-      this.setStatus("Urmărește…");
+      this.setStatus(this.labels.watch);
       const start = await frame();
       await until(start, c.preDelayMs);
       let prevOff = null;
@@ -177,7 +191,7 @@
       const resp = await new Promise((resolve) => {
         const t0 = performance.now();
         this._listening = { t0, n: sequence.length, response: [], times: [], types: [], resolve, done: false, finished: false };
-        this.setStatus(RESPONSE_CUE, "now");
+        this.setStatus(this.labels.cue, "now");
         this.ui.done.disabled = false;
       });
 
@@ -210,7 +224,9 @@
       l.times.push(t);
       l.types.push(e.pointerType || "unknown");
       block.classList.add("tapped");
-      setTimeout(() => block.classList.remove("tapped"), this.cfg.tapFlashMs);
+      // A second tap on the same block restarts its check mark instead of ending it early.
+      clearTimeout(block._tapTimer);
+      block._tapTimer = setTimeout(() => block.classList.remove("tapped"), this.cfg.tapFlashMs);
       if (l.response.length >= l.n) {
         l.finished = true;
         l.end = t;
@@ -248,7 +264,7 @@
   }
 
   window.CorsiEngine = {
-    CorsiTask, isCorrect, nextStep, score, majority, timingLog, RESPONSE_CUE, lockZoom,
+    CorsiTask, isCorrect, nextStep, score, randomSequence, majority, timingLog, RESPONSE_CUE, lockZoom,
     get pageExits() { return pageExits; }
   };
 })();

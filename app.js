@@ -1,25 +1,31 @@
-// Study flow: consent → questionnaire → instructions → practice → test → end, plus sending the data.
-// Participant-facing text is Romanian; everything else is English.
+// Study flow (main app): language → consent → questionnaire → instructions → practice → test → end,
+// plus sending the data. Participant-facing texts live in texts.js (Romanian and English); everything
+// else is English.
 (function () {
   "use strict";
   const cfg = window.CORSI_CONFIG;
   const E = window.CorsiEngine;
+  const TEXTS = window.CORSI_TEXTS;
   const $ = (id) => document.getElementById(id);
 
   const KEY_QUEUE = "corsi_unsent";
   const KEY_COMPLETED = "corsi_completed";
-  const GAME_TYPES = ["game_action", "game_strategy", "game_moba", "game_rpg", "game_sports_racing",
-    "game_puzzle_casual", "game_other", "no_games"];
+  // Game types: tick any number, or none (= doesn't play); one 0/1 column each.
+  // Strategy includes MOBA; simulation includes sports and racing.
+  const GAME_TYPES = ["game_action", "game_adventure", "game_rpg", "game_strategy", "game_sim_sports",
+    "game_puzzle_casual", "game_other"];
 
   const S = {
     id: makeId(),
     testMode: new URLSearchParams(location.search).get("test") === "1",
+    lang: "ro",       // chosen on the first screen: "ro" or "en"
     startDate: new Date(),
     startT: performance.now(),
     answers: null,
     trials: [],        // every trial (practice + test), full records; only test trials are sent
     results: [],       // main test only: {length, correct}
     practiceRepeated: 0,
+    replays: [],       // optional extra rounds after the main run ("replays" tab)
     payload: null
   };
 
@@ -56,14 +62,32 @@
     return t !== "" && /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
   }
 
+  // ---------- 0. Language ----------
+
+  const t = (key) => TEXTS[S.lang][key];
+
+  // Fills every element marked with data-t / data-t-placeholder from texts.js in the chosen language.
+  function applyTexts(lang) {
+    S.lang = lang;
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll("[data-t-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.tPlaceholder); });
+  }
+
+  function initLanguage() {
+    $("b-lang-ro").addEventListener("click", () => { applyTexts("ro"); show("screen-consent"); });
+    $("b-lang-en").addEventListener("click", () => { applyTexts("en"); show("screen-consent"); });
+  }
+
   // ---------- 1. Consent ----------
 
   function initConsent() {
     if (S.testMode) { $("test-banner").hidden = false; document.body.classList.add("test"); }
     if (!S.testMode && readLS(KEY_COMPLETED, null)) $("repeat-notice").hidden = false;
     $("b-agree").addEventListener("click", () => {
-      if (!$("c-adult").checked) return void ($("e-consent").textContent = "Studiul este doar pentru persoane de cel puțin 18 ani.");
-      if (!$("c-consent").checked) return void ($("e-consent").textContent = "Bifează acordul pentru a continua.");
+      if (!$("c-adult").checked) return void ($("e-consent").textContent = t("err_adult"));
+      if (!$("c-consent").checked) return void ($("e-consent").textContent = t("err_agree"));
       show("screen-questionnaire");
     });
   }
@@ -72,12 +96,6 @@
 
   function initQuestionnaire() {
     const boxes = Array.from(document.querySelectorAll("#q-games input"));
-    // "nu joc" excludes every other game type, and vice versa.
-    boxes.forEach((b) => b.addEventListener("change", () => {
-      if (!b.checked) return;
-      if (b.value === "no_games") boxes.forEach((x) => { if (x !== b) x.checked = false; });
-      else $("q-no-games").checked = false;
-    }));
 
     $("questionnaire").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -88,16 +106,17 @@
       const chosen = boxes.filter((b) => b.checked).map((b) => b.value);
       const device = (document.querySelector("input[name=device]:checked") || {}).value;
 
-      if (!Number.isInteger(age) || age < 18 || age > 99) return fail("Scrie vârsta în ani (între 18 și 99).");
-      if (!gender) return fail("Alege o variantă la gen.");
-      if (isNaN(hours) || hours > 100) return fail("Scrie numărul de ore pe săptămână (între 0 și 100; 0 dacă nu joci).");
-      if (!chosen.length) return fail("Alege cel puțin un tip de joc sau „nu joc”.");
-      if (chosen.includes("no_games") && hours >= 1) return fail("Ai bifat „nu joc”, dar ai scris cel puțin o oră pe săptămână. Verifică răspunsurile.");
-      if (!device) return fail("Alege dispozitivul pe care faci testul.");
+      if (!Number.isInteger(age) || age < 18 || age > 99) return fail(t("err_age"));
+      if (!gender) return fail(t("err_gender"));
+      if (isNaN(hours) || hours > 100) return fail(t("err_hours"));
+      // Nothing ticked means "doesn't play", so it can't go with an hour or more per week
+      // (under 1 h/week counts as a non-player anyway). Genres with 0 h are allowed: occasional players.
+      if (hours >= 1 && !chosen.length) return fail(t("err_games"));
+      if (!device) return fail(t("err_device"));
 
-      // One 0/1 column per genre; "nu joc" is not stored (it is 1 exactly when every genre is 0).
+      // One 0/1 column per genre; none ticked = doesn't play (all seven 0).
       const games = {};
-      GAME_TYPES.filter((g) => g !== "no_games").forEach((g) => { games[g] = chosen.includes(g) ? 1 : 0; });
+      GAME_TYPES.forEach((g) => { games[g] = chosen.includes(g) ? 1 : 0; });
       S.answers = Object.assign({ age, gender, gaming_hours_week: hours }, games, { device_reported: device });
       fail("");
       show("screen-instructions");
@@ -107,7 +126,8 @@
   // ---------- 3–4. Task ----------
 
   function ensureTask() {
-    if (!task) task = new E.CorsiTask({ board: $("board"), status: $("status"), done: $("b-done") }, cfg);
+    if (!task) task = new E.CorsiTask({ board: $("board"), status: $("status"), done: $("b-done") }, cfg,
+      { watch: t("watch"), cue: t("cue") });
   }
 
   // Columns sent to the "trials" tab (test trials only; practice is summarised by practice_repeated).
@@ -150,11 +170,11 @@
   async function practice(sequences) {
     show("screen-task");
     ensureTask();
-    $("phase-label").textContent = "Exersare";
+    $("phase-label").textContent = t("practice_label");
     await countdown();
     for (let i = 0; i < sequences.length; i++) {
-      const t = await run("practice", sequences[i], i + 1);
-      task.setStatus(t.correct ? "✓ Corect" : "✗ Greșit", t.correct ? "correct" : "wrong");
+      const r = await run("practice", sequences[i], i + 1);
+      task.setStatus(r.correct ? t("correct") : t("wrong"), r.correct ? "correct" : "wrong");
       await wait(cfg.interTrialMs);
       task.setStatus("");
     }
@@ -162,7 +182,14 @@
     show("screen-after-practice");
   }
 
+  // Apps Script needs a few extra seconds when it hasn't run for a while ("cold start"). A light
+  // request (no data) when the task starts wakes it up, so sending at the end is faster.
+  function warmUp() {
+    if (cfg.endpoint) fetch(cfg.endpoint, { method: "GET" }).catch(() => {});
+  }
+
   async function mainTest() {
+    warmUp();
     show("screen-task");
     ensureTask();
     $("phase-label").textContent = "";
@@ -170,10 +197,10 @@
     let step = E.nextStep(S.results, cfg);
     while (step) {
       const sequence = cfg.sequences[step.length][step.attempt - 1];
-      const t = await run("forward", sequence, step.attempt);
-      S.results.push({ length: step.length, correct: t.correct === 1 });
+      const r = await run("forward", sequence, step.attempt);
+      S.results.push({ length: step.length, correct: r.correct === 1 });
       step = E.nextStep(S.results, cfg);
-      if (step) { task.setStatus("Următoarea secvență…"); await wait(cfg.interTrialMs); task.setStatus(""); }
+      if (step) { task.setStatus(t("next_sequence")); await wait(cfg.interTrialMs); task.setStatus(""); }
     }
     finish();
   }
@@ -192,7 +219,8 @@
       {
         id: S.id,
         start_time: S.startDate.toISOString(),
-        duration_s: Math.round((performance.now() - S.startT) / 1000)
+        duration_s: Math.round((performance.now() - S.startT) / 1000),
+        language: S.lang                     // language chosen on the first screen: ro / en
       },
       S.answers,
       {
@@ -215,6 +243,22 @@
     );
   }
 
+  // Contact address, assembled here from pieces so it never appears whole in the page or in the
+  // repository (simple address scrapers read the page text). Shown as a link that opens an e-mail
+  // with the subject (and, for deletion, the participant's code) already filled in.
+  function contactLink(subject, body) {
+    const address = ["raluca.axon", ["s", "utm", "ro"].join(".")].join("@");
+    const a = document.createElement("a");
+    a.href = "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    a.textContent = address;
+    return a;
+  }
+
+  function fillContacts() {
+    $("contact-delete").replaceChildren(contactLink(t("mail_delete_subject"), t("mail_delete_body") + S.id));
+    $("contact-failure").replaceChildren(contactLink(t("mail_failure_subject"), t("mail_failure_body") + S.id));
+  }
+
   function finish() {
     const participant = participantRecord();
     S.payload = { token: cfg.token, participant, trials: sentTrials() };
@@ -225,21 +269,23 @@
 
     $("end-span").textContent = participant.span_forward;
     $("end-id").textContent = S.id;
+    fillContacts();
     show("screen-end");
     sendNow();
   }
 
   async function sendNow() {
-    $("end-status").textContent = "Se trimit datele…";
+    $("end-status").textContent = t("sending");
     $("end-error").hidden = true;
     try {
       await send(S.payload);
       removeFromQueue(S.id);
-      $("end-status").textContent = "Datele au fost trimise. Poți închide pagina.";
+      $("end-status").textContent = t("sent");
+      $("replay-offer").hidden = false; // replays only once the main run is safely stored
     } catch (e) {
       $("end-status").textContent = cfg.endpoint
-        ? "Datele nu au putut fi trimise (verifică conexiunea la internet)."
-        : "Trimiterea automată nu este configurată.";
+        ? t("send_failed")
+        : t("not_configured");
       $("end-error").hidden = false;
     }
   }
@@ -254,12 +300,71 @@
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload),
-        signal: ctrl.signal
+        signal: ctrl.signal,
+        keepalive: true // finishes even if the page is closed meanwhile
       });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || "invalid-response");
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  // ---------- 6. Optional replays ----------
+  // Exploratory: after the main run has been sent, participants may play more rounds. Replays use
+  // random sequences (so practice isn't confounded with learning the fixed ones) and show ✓/✗ after
+  // each trial. Each round is one row in the "replays" tab, linked by participant_id; the main
+  // measure (participants / trials) is never changed.
+  async function replay() {
+    const runNo = S.replays.length + 2; // the main run is round 1
+    const startDate = new Date();
+    const startT = performance.now();
+    const exitsAtStart = E.pageExits;
+    show("screen-task");
+    ensureTask();
+    $("phase-label").textContent = t("round_label").replace("{n}", runNo);
+    await countdown();
+    const results = [];
+    const records = [];
+    let step = E.nextStep(results, cfg);
+    while (step) {
+      const r = await task.runTrial(E.randomSequence(step.length, cfg.blocks.length), false);
+      records.push(r);
+      results.push({ length: step.length, correct: r.correct === 1 });
+      task.setStatus(r.correct ? t("correct") : t("wrong"), r.correct ? "correct" : "wrong");
+      await wait(cfg.interTrialMs);
+      task.setStatus("");
+      step = E.nextStep(results, cfg);
+    }
+    $("phase-label").textContent = "";
+    const sc = E.score(results);
+    const rts = records.filter((r) => r.correct === 1 && r.first_tap_rt_ms !== "").map((r) => r.first_tap_rt_ms);
+    const row = {
+      id: S.id + "-R" + runNo,
+      participant_id: S.id,
+      run_no: runNo,
+      start_time: startDate.toISOString(),
+      duration_s: Math.round((performance.now() - startT) / 1000),
+      span: sc.span,
+      total_correct: sc.total_correct,
+      mean_first_tap_rt_ms: rts.length ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : "",
+      page_exits: E.pageExits - exitsAtStart,
+      presentation_deviation_max_ms: records.reduce((m, r) => Math.max(m, r.presentation_deviation_ms || 0), 0),
+      app_version: cfg.version,
+      test_mode: S.testMode ? 1 : 0
+    };
+    S.replays.push(row);
+
+    const item = document.createElement("li");
+    item.textContent = t("replay_result").replace("{n}", runNo).replace("{span}", sc.span);
+    $("replay-list").appendChild(item);
+    show("screen-end");
+    $("replay-offer").scrollIntoView({ block: "center" });
+    try {
+      await send({ token: cfg.token, kind: "replay", replay: row, trials: [] });
+      item.textContent += " (" + t("replay_saved") + ")";
+    } catch (e) {
+      item.textContent += " (" + t("replay_not_saved") + ")";
     }
   }
 
@@ -286,6 +391,8 @@
 
   // ---------- Start ----------
 
+  applyTexts("ro"); // test banner before a language is chosen; replaced on the choice
+  initLanguage();
   initConsent();
   initQuestionnaire();
   $("b-practice").addEventListener("click", () => practice(cfg.practice));
@@ -293,14 +400,17 @@
   $("b-start-test").addEventListener("click", () => mainTest());
   $("b-retry").addEventListener("click", () => sendNow());
   $("b-download").addEventListener("click", download);
+  $("b-replay").addEventListener("click", () => replay());
   flushQueue();
 
   // Test mode only: ?test=1&start=practice (instructions screen) or &start=test (start-test screen)
-  // skips consent and questionnaire; questionnaire columns are left empty.
+  // skips language, consent and questionnaire; questionnaire columns are left empty.
+  // &lang=en picks English for these shortcuts (default Romanian).
   const startAt = new URLSearchParams(location.search).get("start");
   if (S.testMode && (startAt === "practice" || startAt === "test")) {
+    applyTexts(new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ro");
     S.answers = { age: "", gender: "", gaming_hours_week: "" };
-    GAME_TYPES.filter((g) => g !== "no_games").forEach((g) => { S.answers[g] = ""; });
+    GAME_TYPES.forEach((g) => { S.answers[g] = ""; });
     S.answers.device_reported = "";
     show(startAt === "practice" ? "screen-instructions" : "screen-after-practice");
   }

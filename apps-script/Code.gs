@@ -3,14 +3,16 @@
  * Study (index.html): "participants" (one row per person) and "trials" (one row per trial).
  * Demo (demo.html):   "demo_sessions" (one row per run) and "demo_trials" (one row per trial),
  *                     kept apart so demo runs never mix with the study data.
+ * Replays (index.html, optional rounds after the main run): "replays" (one row per round, no trials).
  *
  * @OnlyCurrentDoc  (the script asks for access to this spreadsheet only, not to all of them)
  */
-const VERSION = 2; // 2: demo runs accepted (separate tabs)
+const VERSION = 3; // 2: demo runs accepted (separate tabs); 3: replays tab
 const TOKEN = "cb-7f3k9q2m"; // same as `token` in config.js
 const TABS = {
   study: { sessions: "participants", trials: "trials", key: "participant" },
-  demo: { sessions: "demo_sessions", trials: "demo_trials", key: "session" }
+  demo: { sessions: "demo_sessions", trials: "demo_trials", key: "session" },
+  replay: { sessions: "replays", trials: null, key: "replay" }
 };
 
 function doPost(e) {
@@ -18,8 +20,9 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     if (data.token !== TOKEN) return reply({ ok: false, error: "token" });
-    const tabs = data.kind === "demo" ? TABS.demo : TABS.study;
-    // The study sends `participant`, the demo `session`: a payload of one kind can't land in the other's tabs.
+    const tabs = TABS[data.kind] || TABS.study;
+    // Each kind sends its row under its own key (study `participant`, demo `session`, replay `replay`):
+    // a payload of one kind can't land in another kind's tabs.
     const s = data[tabs.key];
     if (!s || !s.id || !Array.isArray(data.trials)) return reply({ ok: false, error: "format" });
 
@@ -29,7 +32,7 @@ function doPost(e) {
     // A resend (the earlier reply got lost): don't write the same session twice.
     if (idExists(sessions, s.id)) return reply({ ok: true, duplicate: true });
 
-    appendRows(sheet(ss, tabs.trials), data.trials);
+    if (tabs.trials) appendRows(sheet(ss, tabs.trials), data.trials);
     appendRows(sessions, [s]);
     return reply({ ok: true });
   } catch (err) {

@@ -1,13 +1,19 @@
 // Study parameters: everything that can be tuned without touching the app logic.
 window.CORSI_CONFIG = {
-  version: "1.5.3", // 1.1.0: eCorsi timing (500/500 ms); 1.2.0: eCorsi look, full screen, countdown;
+  version: "1.7.1", // 1.1.0: eCorsi timing (500/500 ms); 1.2.0: eCorsi look, full screen, countdown;
                     // 1.2.1: device question merged (phone_tablet / pc);
                     // 1.3.0: classic Kessels board and standardized sequences;
                     // 1.4.0: trimmed data columns; demo results saved to demo tabs;
                     // 1.5.0: board rotated 90° on portrait screens, tap margin; block_px + board_rotated;
                     // 1.5.1: "Gata" always visible, muted while unusable;
                     // 1.5.2: no double-tap zoom on the task screen (iPhone);
-                    // 1.5.3: stronger double-tap guard, zoom locked during the task, versioned file links
+                    // 1.5.3: stronger double-tap guard, zoom locked during the task, versioned file links;
+                    // 1.5.4: study texts (greeting, contact address, sending message);
+                    // 1.5.5: contact address assembled in code; script warm-up; keepalive sending;
+                    // 1.6.0: main app in Romanian or English (language screen, texts.js, language column);
+                    // 1.6.1: game types optional (no "nu joc"), new game list, consent without screen size;
+                    // 1.7.0: optional replays after the main run (random sequences, feedback, replays tab);
+                    // 1.7.1: no "prefer not to say" gender option; ≥ 1 h/week needs a game type; check mark 500 ms
 
   // Google Apps Script web app URL (Deploy → Web app). Empty = data is not sent;
   // the participant is only offered a file download.
@@ -36,7 +42,8 @@ window.CORSI_CONFIG = {
   // Lit 500 ms, onset-to-onset 1000 ms, as in eCorsi (Brunetti, Del Gatto & Delogu, 2014).
   litMs: 500,            // how long a block stays lit
   gapMs: 500,            // pause between two blocks
-  tapFlashMs: 300,       // how long the check mark shows on a tapped block
+  tapFlashMs: 500,       // how long the check mark shows on a tapped block (from touch-down: on phones
+                         // the finger covers it at first, so 300 ms was easy to miss)
   postResponseMs: 400,   // after the last tap, before the transition
   interTrialMs: 1200,    // neutral transition between trials
   countdownFrom: 3,      // "Pregătește-te 3 2 1" before practice and before the test

@@ -1,0 +1,217 @@
+// Participant-facing texts of the main app (index.html), in Romanian and English.
+// Edit wording here. Values may contain simple HTML (<strong>, <br>); elements with an id inside a
+// value (e.g. end-span, contact-delete) are filled in by app.js, so keep those ids.
+// The data stored is the same in both languages (English codes); only the `language` column differs.
+window.CORSI_TEXTS = {
+  ro: {
+    title: "Studiu: memorie vizuo-spațială",
+    test_banner: "MOD TEST: datele sunt marcate ca test",
+
+    // 1. Consent
+    consent_title: "Studiu despre memoria vizuo-spațială",
+    repeat_notice: "Se pare că testul a fost deja completat pe acest dispozitiv. Dacă l-ai făcut deja, te rugăm să nu-l repeți. Dacă ești altă persoană, poți continua.",
+    consent_intro: "Bună! Te invit să participi la un studiu realizat de mine în cadrul cursului de Psihologie Experimentală. Studiul investighează memoria vizuo-spațială de scurtă durată și obiceiurile legate de jocurile video.",
+    consent_what_h: "Ce presupune",
+    consent_what_1: "câteva întrebări scurte despre tine și despre jocurile video;",
+    consent_what_2: "un joc de memorie: reții ordinea în care se aprind niște pătrate și o reproduci;",
+    consent_what_3: "durata totală: aproximativ <strong>5–7 minute</strong>.",
+    consent_data_h: "Datele tale",
+    consent_data_1: "Participarea este <strong>voluntară</strong>. Te poți retrage oricând, închizând pagina: datele se trimit doar la final.",
+    consent_data_2: "Studiul este <strong>anonim</strong>: nu ți se cere numele sau e-mailul. Se salvează un cod generat aleatoriu, răspunsurile tale, rezultatele la joc și câteva informații tehnice despre dispozitiv (tipul).",
+    consent_data_3: "Datele sunt folosite doar pentru această lucrare și sunt raportate doar la nivel de grup.",
+    consent_adult: "Am cel puțin 18 ani.",
+    consent_agree: "Am citit informațiile de mai sus și sunt de acord să particip.",
+    b_agree: "Sunt de acord",
+    err_adult: "Studiul este doar pentru persoane de cel puțin 18 ani.",
+    err_agree: "Bifează acordul pentru a continua.",
+
+    // 2. Questionnaire
+    q_title: "Câteva întrebări",
+    q_age: "Ce vârstă ai?",
+    q_gender: "Genul",
+    g_female: "feminin",
+    g_male: "masculin",
+    g_other: "altul",
+    q_hours: "În medie, câte ore pe săptămână joci jocuri video (pe orice dispozitiv)?",
+    q_hours_placeholder: "ex. 0, 3, 10",
+    q_hours_hint: "Dacă nu joci deloc, scrie 0.",
+    q_games: "Ce tipuri de jocuri joci? (poți alege mai multe)",
+    q_games_hint: "Dacă nu joci, nu bifa nimic.",
+    game_action: "acțiune / shooter",
+    game_adventure: "aventură",
+    game_rpg: "RPG",
+    game_strategy: "strategie / MOBA",
+    game_sim_sports: "simulare / sport / curse",
+    game_puzzle_casual: "puzzle / casual",
+    game_other: "altele",
+    q_device: "Pe ce dispozitiv faci acum testul?",
+    d_phone_tablet: "telefon / tabletă",
+    d_pc: "laptop / calculator",
+    b_continue: "Continuă",
+    err_age: "Scrie vârsta în ani (între 18 și 99).",
+    err_gender: "Alege o variantă la gen.",
+    err_hours: "Scrie numărul de ore pe săptămână (între 0 și 100; 0 dacă nu joci).",
+    err_games: "Ai scris cel puțin o oră pe săptămână, dar n-ai bifat niciun tip de joc. Bifează tipurile pe care le joci sau verifică numărul de ore.",
+    err_device: "Alege dispozitivul pe care faci testul.",
+
+    // 3. Instructions
+    instr_title: "Jocul de memorie",
+    instr_1: "Pe un ecran negru vei vedea <strong>9 pătrate cu contur galben</strong>. Câteva dintre ele se vor <strong>umple cu galben</strong>, unul după altul.",
+    instr_2: "Când apare mesajul <strong>„Reprodu secvența!”</strong>, dă clic pe pătrate <strong>în aceeași ordine</strong> în care s-au aprins.",
+    instr_3: "Secvențele devin tot mai lungi. Nu există limită de timp pentru răspuns. Dacă nu-ți mai amintești restul secvenței, apasă <strong>„Gata”</strong>.",
+    instr_tip_1: "Fă testul într-un loc liniștit, fără întreruperi.",
+    instr_tip_2: "Nu nota secvențele și nu le arăta cu degetul în timp ce se aprind.",
+    instr_tip_3: "Pe telefon, ține telefonul vertical.",
+    instr_practice: "Începem cu <strong>2 secvențe de exersare</strong>, care nu se punctează.",
+    b_practice: "Începe exersarea",
+
+    // 4. Task
+    get_ready: "Pregătește-te",
+    watch: "Urmărește…",
+    cue: "Reprodu secvența!",
+    done: "Gata",
+    practice_label: "Exersare",
+    correct: "✓ Corect",
+    wrong: "✗ Greșit",
+    next_sequence: "Următoarea secvență…",
+
+    // 4b. After practice
+    after_title: "Exersarea s-a încheiat",
+    after_1: "Urmează testul propriu-zis. Secvențele vor deveni tot mai lungi; nu vei mai vedea dacă ai răspuns corect.",
+    after_2: "Testul se încheie singur când secvențele devin prea lungi.",
+    b_start_test: "Începe testul",
+    b_repeat_practice: "Mai exersez o dată",
+
+    // 5. End
+    end_title: "Mulțumim!",
+    end_score: "Ai reprodus corect secvențe de până la <strong id=\"end-span\"></strong> pătrate. Majoritatea adulților obțin între 5 și 7.",
+    sending: "Datele se trimit, te rog nu închide pagina.",
+    sent: "Datele au fost trimise. Poți închide pagina.",
+    send_failed: "Datele nu au putut fi trimise (verifică conexiunea la internet).",
+    not_configured: "Trimiterea automată nu este configurată.",
+    b_retry: "Încearcă din nou",
+    b_download: "Descarcă datele",
+    end_failure_note: "Dacă trimiterea nu reușește, descarcă fișierul și trimite-mi-l (<span id=\"contact-failure\"></span>).",
+    end_code_note: "Codul tău de participant: <strong id=\"end-id\"></strong>. Dacă vrei ca datele tale să fie șterse, trimite-mi acest cod (<span id=\"contact-delete\"></span>).",
+    mail_delete_subject: "Studiu Corsi: ștergerea datelor",
+    mail_delete_body: "Codul meu de participant: ",
+    mail_failure_subject: "Studiu Corsi: date netrimise",
+    mail_failure_body: "Atașez fișierul cu datele mele. Codul meu de participant: ",
+
+    // Optional replays (after the first run's data has been sent). {n} = round number, {span} = span.
+    replay_note: "Dacă vrei, poți juca din nou, de câte ori vrei. Secvențele vor fi altele, iar după fiecare încercare vei vedea dacă ai răspuns corect. Rezultatele se salvează tot anonim. Te poți opri oricând, închizând pagina.",
+    b_replay: "Joacă din nou",
+    round_label: "Runda {n}",
+    replay_result: "Runda {n}: secvențe de până la {span} pătrate",
+    replay_saved: "salvată",
+    replay_not_saved: "nesalvată",
+
+    rotate: "Rotește telefonul în poziție verticală."
+  },
+
+  en: {
+    title: "Study: visuospatial memory",
+    test_banner: "TEST MODE: data is marked as test",
+
+    // 1. Consent
+    consent_title: "Study on visuospatial memory",
+    repeat_notice: "It looks like the test has already been completed on this device. If you have already taken it, please don't repeat it. If you are someone else, you can continue.",
+    consent_intro: "Hi! I'm inviting you to take part in a study I am conducting for my Experimental Psychology course. The study looks at visuospatial short-term memory and video game habits.",
+    consent_what_h: "What it involves",
+    consent_what_1: "a few short questions about you and about video games;",
+    consent_what_2: "a memory game: you remember the order in which some squares light up and reproduce it;",
+    consent_what_3: "total duration: about <strong>5–7 minutes</strong>.",
+    consent_data_h: "Your data",
+    consent_data_1: "Participation is <strong>voluntary</strong>. You can withdraw at any time by closing the page: the data is only sent at the end.",
+    consent_data_2: "The study is <strong>anonymous</strong>: you are not asked for your name or e-mail. What is saved: a randomly generated code, your answers, your results in the game and some technical information about your device (type).",
+    consent_data_3: "The data is used only for this paper and is reported only at group level.",
+    consent_adult: "I am at least 18 years old.",
+    consent_agree: "I have read the information above and agree to take part.",
+    b_agree: "I agree",
+    err_adult: "This study is only for people aged 18 or over.",
+    err_agree: "Tick the consent box to continue.",
+
+    // 2. Questionnaire
+    q_title: "A few questions",
+    q_age: "How old are you?",
+    q_gender: "Gender",
+    g_female: "female",
+    g_male: "male",
+    g_other: "other",
+    q_hours: "On average, how many hours per week do you play video games (on any device)?",
+    q_hours_placeholder: "e.g. 0, 3, 10",
+    q_hours_hint: "If you don't play at all, enter 0.",
+    q_games: "What types of games do you play? (you can choose more than one)",
+    q_games_hint: "If you don't play, leave these unticked.",
+    game_action: "action / shooter",
+    game_adventure: "adventure",
+    game_rpg: "RPG",
+    game_strategy: "strategy / MOBA",
+    game_sim_sports: "simulation / sports / racing",
+    game_puzzle_casual: "puzzle / casual",
+    game_other: "other",
+    q_device: "Which device are you using for the test right now?",
+    d_phone_tablet: "phone / tablet",
+    d_pc: "laptop / computer",
+    b_continue: "Continue",
+    err_age: "Enter your age in years (between 18 and 99).",
+    err_gender: "Choose an option for gender.",
+    err_hours: "Enter the number of hours per week (between 0 and 100; 0 if you don't play).",
+    err_games: "You entered at least one hour per week but ticked no game type. Tick the types you play, or check the number of hours.",
+    err_device: "Choose the device you are using for the test.",
+
+    // 3. Instructions
+    instr_title: "The memory game",
+    instr_1: "On a black screen you will see <strong>9 squares with a yellow outline</strong>. Some of them will <strong>fill with yellow</strong>, one after another.",
+    instr_2: "When the message <strong>“Reproduce the sequence!”</strong> appears, click the squares <strong>in the same order</strong> in which they lit up.",
+    instr_3: "The sequences get longer and longer. There is no time limit for answering. If you can't remember the rest of a sequence, press <strong>“Done”</strong>.",
+    instr_tip_1: "Take the test in a quiet place, without interruptions.",
+    instr_tip_2: "Don't write the sequences down, and don't point at them while they light up.",
+    instr_tip_3: "On a phone, hold it upright.",
+    instr_practice: "We start with <strong>2 practice sequences</strong>, which are not scored.",
+    b_practice: "Start practice",
+
+    // 4. Task
+    get_ready: "Get ready",
+    watch: "Watch…",
+    cue: "Reproduce the sequence!",
+    done: "Done",
+    practice_label: "Practice",
+    correct: "✓ Correct",
+    wrong: "✗ Wrong",
+    next_sequence: "Next sequence…",
+
+    // 4b. After practice
+    after_title: "Practice is over",
+    after_1: "Now the actual test begins. The sequences will get longer; you will no longer see whether your answer was correct.",
+    after_2: "The test ends by itself when the sequences become too long.",
+    b_start_test: "Start the test",
+    b_repeat_practice: "Practise once more",
+
+    // 5. End
+    end_title: "Thank you!",
+    end_score: "You correctly reproduced sequences of up to <strong id=\"end-span\"></strong> squares. Most adults score between 5 and 7.",
+    sending: "Sending your data, please don't close the page.",
+    sent: "Your data has been sent. You can close the page.",
+    send_failed: "Your data could not be sent (check your internet connection).",
+    not_configured: "Automatic sending is not configured.",
+    b_retry: "Try again",
+    b_download: "Download data",
+    end_failure_note: "If sending fails, download the file and send it to me (<span id=\"contact-failure\"></span>).",
+    end_code_note: "Your participant code: <strong id=\"end-id\"></strong>. If you want your data deleted, send me this code (<span id=\"contact-delete\"></span>).",
+    mail_delete_subject: "Corsi study: data deletion",
+    mail_delete_body: "My participant code: ",
+    mail_failure_subject: "Corsi study: unsent data",
+    mail_failure_body: "I'm attaching the file with my data. My participant code: ",
+
+    // Optional replays (after the first run's data has been sent). {n} = round number, {span} = span.
+    replay_note: "If you like, you can play again, as many times as you want. The sequences will be different, and after each attempt you'll see whether you were right. The results are saved anonymously too. You can stop at any time by closing the page.",
+    b_replay: "Play again",
+    round_label: "Round {n}",
+    replay_result: "Round {n}: sequences of up to {span} squares",
+    replay_saved: "saved",
+    replay_not_saved: "not saved",
+
+    rotate: "Please turn your phone upright."
+  }
+};
