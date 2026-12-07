@@ -403,16 +403,23 @@
   $("b-replay").addEventListener("click", () => replay());
   flushQueue();
 
+  const params = new URLSearchParams(location.search);
+  const presetLang = params.get("lang");
+
   // Test mode only: ?test=1&start=practice (instructions screen) or &start=test (start-test screen)
   // skips language, consent and questionnaire; questionnaire columns are left empty.
   // &lang=en picks English for these shortcuts (default Romanian).
-  const startAt = new URLSearchParams(location.search).get("start");
+  const startAt = params.get("start");
   if (S.testMode && (startAt === "practice" || startAt === "test")) {
-    applyTexts(new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ro");
+    applyTexts(presetLang === "en" ? "en" : "ro");
     S.answers = { age: "", gender: "", gaming_hours_week: "" };
     GAME_TYPES.forEach((g) => { S.answers[g] = ""; });
     S.answers.device_reported = "";
     show(startAt === "practice" ? "screen-instructions" : "screen-after-practice");
+  } else if (presetLang === "ro" || presetLang === "en") {
+    // A link with ?lang=ro or ?lang=en skips the language screen (e.g. a link shared in one language).
+    applyTexts(presetLang);
+    show("screen-consent");
   }
 
   // Handle for checking from the browser console.
