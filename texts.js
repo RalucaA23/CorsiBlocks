@@ -16,8 +16,8 @@ window.CORSI_TEXTS = {
     consent_what_2: "un joc de memorie: reții ordinea în care se aprind niște pătrate și o reproduci;",
     consent_what_3: "durata totală: aproximativ <strong>5–7 minute</strong>.",
     consent_data_h: "Datele tale",
-    consent_data_1: "Participarea este <strong>voluntară</strong>. Te poți retrage oricând, închizând pagina: datele se trimit doar la final.",
-    consent_data_2: "Studiul este <strong>anonim</strong>. Se salvează un cod generat aleatoriu, răspunsurile tale, rezultatele la joc și câteva informații tehnice despre dispozitiv (tipul).",
+    consent_data_1: "Participarea este <strong>voluntară</strong>. Te poți retrage oricând, închizând pagina: datele (răspunsurile tale și rezultatele la joc) se trimit doar la final.",
+    consent_data_2: "Studiul este <strong>anonim</strong>.",
     consent_data_3: "Datele sunt folosite doar pentru această lucrare și sunt raportate doar la nivel de grup.",
     consent_adult: "Am cel puțin 18 ani.",
     consent_agree: "Am citit informațiile de mai sus și sunt de acord să particip.",
@@ -26,7 +26,6 @@ window.CORSI_TEXTS = {
     err_agree: "Bifează acordul pentru a continua.",
 
     // 2. Questionnaire
-    q_title: "Câteva întrebări",
     q_age: "Ce vârstă ai?",
     q_gender: "Genul",
     g_female: "feminin",
@@ -122,8 +121,8 @@ window.CORSI_TEXTS = {
     consent_what_2: "a memory game: you remember the order in which some squares light up and reproduce it;",
     consent_what_3: "total duration: about <strong>5–7 minutes</strong>.",
     consent_data_h: "Your data",
-    consent_data_1: "Participation is <strong>voluntary</strong>. You can withdraw at any time by closing the page: the data is only sent at the end.",
-    consent_data_2: "The study is <strong>anonymous</strong>. What is saved: a randomly generated code, your answers, your results in the game and some technical information about your device (type).",
+    consent_data_1: "Participation is <strong>voluntary</strong>. You can withdraw at any time by closing the page: the data (your answers and results in the game) is only sent at the end.",
+    consent_data_2: "The study is <strong>anonymous</strong>.",
     consent_data_3: "The data is used only for this paper and is reported only at group level.",
     consent_adult: "I am at least 18 years old.",
     consent_agree: "I have read the information above and agree to take part.",
@@ -132,7 +131,6 @@ window.CORSI_TEXTS = {
     err_agree: "Tick the consent box to continue.",
 
     // 2. Questionnaire
-    q_title: "A few questions",
     q_age: "How old are you?",
     q_gender: "Gender",
     g_female: "female",
